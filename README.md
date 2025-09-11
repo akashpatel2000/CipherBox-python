@@ -1,3 +1,5 @@
+The python programs can be used to encrypt and decrypt any type of data before storing to the database.
+
 This assignment implements three types of ciphers in Python:
 
 1. **Binary Vigenère Cipher**
