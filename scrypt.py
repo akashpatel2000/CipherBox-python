@@ -21,26 +21,38 @@ def linear(value):
     return value1
 
 
-password = str(argv[1])
-plaintext = str(argv[2])
-ciphertext = str(argv[3])
+import argparse
 
-seed = hash(password)
+def main():
+    parser = argparse.ArgumentParser(description='Stream Cipher Encryption')
+    parser.add_argument('password', type=str, help='Password for encryption')
+    parser.add_argument('plaintext', type=str, help='Input plaintext file')
+    parser.add_argument('ciphertext', type=str, help='Output ciphertext file')
+    args = parser.parse_args()
 
-file2 = open(ciphertext, "wb" )
+    password = args.password
+    plaintext = args.plaintext
+    ciphertext = args.ciphertext
 
-with open(plaintext, "rb") as file:
-    i = 0
-    Xn = seed
-    while True :
-        byte = file.read(1)
-        if not byte:
-            break
-        Xnn = linear(Xn)
-        e = (byte[0] ^ Xnn)
-        file2.write(bytes([e]))
-        Xn = Xnn
-        i = i+1
+    seed = hash(password)
 
-file.close()
-file2.close()
+    file2 = open(ciphertext, "wb" )
+
+    with open(plaintext, "rb") as file:
+        i = 0
+        Xn = seed
+        while True :
+            byte = file.read(1)
+            if not byte:
+                break
+            Xnn = linear(Xn)
+            e = (byte[0] ^ Xnn)
+            file2.write(bytes([e]))
+            Xn = Xnn
+            i = i+1
+
+    file.close()
+    file2.close()
+
+if __name__ == '__main__':
+    main()
