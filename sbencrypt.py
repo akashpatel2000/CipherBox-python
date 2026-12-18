@@ -1,4 +1,3 @@
-
 import sys
 from sys import argv
 from pathlib import Path
@@ -30,53 +29,65 @@ def keyblock(value):
     return keyblock
 
 
-password = str(argv[1])
-plaintext = str(argv[2])
-ciphertext = str(argv[3])
+import argparse
 
-seed = hash(password)
-VI = keyblock(seed)
+def main():
+    parser = argparse.ArgumentParser(description='Block Cipher with CBC Encryption')
+    parser.add_argument('password', type=str, help='Password for encryption')
+    parser.add_argument('plaintext', type=str, help='Input plaintext file')
+    parser.add_argument('ciphertext', type=str, help='Output ciphertext file')
+    args = parser.parse_args()
 
-file2 = open(ciphertext, "wb" )
-with open(plaintext, "rb") as file:
+    password = args.password
+    plaintext = args.plaintext
+    ciphertext = args.ciphertext
 
-    filesize = Path(plaintext).stat().st_size
-    padsize = 16 - (filesize % 16)
-    pad = bytes([padsize]) * padsize
-    numBlocks = math.floor(filesize / 16) + 1
-    Xnblock = keyblock(VI[15])
-    blockcipher = VI
-    newblockcipher = [0] * 16
-    finalcipher = [0] * 16
+    seed = hash(password)
+    VI = keyblock(seed)
 
-    i = 0
-    while (i < numBlocks):
-        if(i == (numBlocks - 1)):
-            block = file.read(16)
-            block = block + pad
+    file2 = open(ciphertext, "wb" )
+    with open(plaintext, "rb") as file:
 
-        else:
-            block = file.read(16)
+        filesize = Path(plaintext).stat().st_size
+        padsize = 16 - (filesize % 16)
+        pad = bytes([padsize]) * padsize
+        numBlocks = math.floor(filesize / 16) + 1
+        Xnblock = keyblock(VI[15])
+        blockcipher = VI
+        newblockcipher = [0] * 16
+        finalcipher = [0] * 16
 
-        for x in range (0,16):
-            newblockcipher[x] = (block[x] ^ blockcipher[x])
-        blockcipher = newblockcipher
+        i = 0
+        while (i < numBlocks):
+            if(i == (numBlocks - 1)):
+                block = file.read(16)
+                block = block + pad
 
-        for a in range (0,16):
-            first = Xnblock[a] & 0xf
-            second = (Xnblock[a] >> 4) & 0xf
-            blockcipher[first], blockcipher[second] = blockcipher[second], blockcipher[first]
+            else:
+                block = file.read(16)
 
-        for j in range (0,16):
-            finalcipher[j] = blockcipher[j] ^ Xnblock[j]
-        blockcipher = finalcipher
+            for x in range (0,16):
+                newblockcipher[x] = (block[x] ^ blockcipher[x])
+            blockcipher = newblockcipher
 
-        for k in range (0,16):
-            file2.write(bytes([finalcipher[k]]))
+            for a in range (0,16):
+                first = Xnblock[a] & 0xf
+                second = (Xnblock[a] >> 4) & 0xf
+                blockcipher[first], blockcipher[second] = blockcipher[second], blockcipher[first]
 
-        Xnnblock = keyblock(Xnblock[15])
-        Xnblock = Xnnblock
-        i = i+1
+            for j in range (0,16):
+                finalcipher[j] = blockcipher[j] ^ Xnblock[j]
+            blockcipher = finalcipher
 
-file.close()
-file2.close()
+            for k in range (0,16):
+                file2.write(bytes([finalcipher[k]]))
+
+            Xnnblock = keyblock(Xnblock[15])
+            Xnblock = Xnnblock
+            i = i+1
+
+    file.close()
+    file2.close()
+
+if __name__ == '__main__':
+    main()
